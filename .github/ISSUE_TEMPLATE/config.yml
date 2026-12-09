@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem or exposed credential
+    url: https://github.com/shahjalal-mahmud/cse4104-7c-t03-ai-team-tracking-system/security/advisories/new
+    about: Do not open a public issue. Report it privately here and read SECURITY.md.
+  - name: Project documentation and setup help
+    url: https://github.com/shahjalal-mahmud/cse4104-7c-t03-ai-team-tracking-system#9-installation-instructions
+    about: Check the installation steps in the README before opening a setup issue.

@@ -1,0 +1,73 @@
+name: Feature request
+description: Suggest an improvement or a new feature
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Please describe the problem first, then the outcome you want.
+        Features that are out of scope for CourseLens: plagiarism checks, code-quality judging, running student code, private repositories, notifications.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which area does this affect?
+      options:
+        - Frontend
+        - Backend
+        - Database
+        - GitHub integration
+        - AI review
+        - Documentation
+        - Deployment / tooling
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Who needs this?
+      options:
+        - Instructor
+        - Team Leader
+        - Student
+        - Developers
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Explain the situation and why it is a problem today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What outcome do you want?
+      description: Describe the result you expect, not the implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways to solve it, or how you work around it now.
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Suggested priority
+      options:
+        - Must have (core flow is blocked without it)
+        - Should have (useful, can wait)
+        - Nice to have
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This does not weaken privacy rules (students never see AI data or unpublished grades).
+          required: true
