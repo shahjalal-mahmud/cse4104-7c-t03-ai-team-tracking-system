@@ -279,7 +279,17 @@ export default function RegisterPage() {
               Create your student account to track course metrics, receive
               announcements, and access secure, personalized insights.
             </p>
-
+                        <ul className="mt-8 space-y-4">
+              <Feature icon={ChartIcon}>
+                Real-time course analysis &amp; insights
+              </Feature>
+              <Feature icon={BellIcon}>
+                Program announcements &amp; updates
+              </Feature>
+              <Feature icon={ShieldIcon}>
+                Secure student-only access
+              </Feature>
+            </ul>
           </div>
 
           <p className="relative z-10 text-xs text-slate-400">
@@ -377,13 +387,14 @@ export default function RegisterPage() {
                               onChange={handleChange}
                               onBlur={handleBlur}
                               aria-invalid={errors[name] ? true : undefined}
+                              {...field}
+                              type={showEye ? (showPassword ? 'text' : 'password') : field.type}
                               className={`block h-11 w-full rounded-full border bg-[#0a1a30]/70
                                           px-5 ${showEye ? 'pr-12' : ''}
                                           text-sm text-white placeholder:text-slate-500
                                           transition focus:outline-none focus:ring-2
                                           focus:ring-blue-400/50 focus:border-blue-400/70
                                           ${errors[name] ? 'border-red-400' : 'border-white/15'}`}
-                              {...field}
                             />
 
                             {showEye && (
@@ -397,8 +408,8 @@ export default function RegisterPage() {
                                            focus-visible:ring-2 focus-visible:ring-blue-400/60"
                               >
                                 {showPassword
-                                  ? <EyeOffIcon className="h-4 w-4" />
-                                  : <EyeIcon className="h-4 w-4" />}
+                                  ? <EyeIcon className="h-4 w-4" />
+                                  : <EyeOffIcon className="h-4 w-4" />}
                               </button>
                             )}
                           </div>
