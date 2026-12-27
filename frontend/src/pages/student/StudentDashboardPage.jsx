@@ -15,28 +15,15 @@ import { statusLabel } from '../../utils/statusLabels.js';
 
 const NONE = { data: null, meta: null };
 
-const linkButton =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-blue-600 ' +
-  'px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition ' +
-  'hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60';
+const buttonBase =
+  'inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border px-5 text-sm font-semibold';
+const primaryButton = `${buttonBase} border-accent bg-accent text-white hover:bg-accent-hover`;
+const outlineButton = `${buttonBase} border-slate-300 bg-white text-ink hover:border-ink hover:bg-paper`;
 
-const CalendarIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-    strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <rect x="3" y="4" width="18" height="18" rx="2" />
-    <path d="M16 2v4M8 2v4M3 10h18" />
-  </svg>
-);
-
-const ArrowIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-    strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <path d="M5 12h14M13 6l6 6-6 6" />
-  </svg>
-);
-
-function SubmissionBadges({ submission }) {
-  if (!submission) return <StatusBadge label="Not submitted" tone="gray" />;
+function SubmissionBadges({ submission, overdue }) {
+  if (!submission) {
+    return <StatusBadge label="Not submitted" tone={overdue ? 'amber' : 'gray'} />;
+  }
   return (
     <>
       <StatusBadge
@@ -45,6 +32,93 @@ function SubmissionBadges({ submission }) {
       />
       {submission.isLate && <StatusBadge label="Late" tone="amber" />}
     </>
+  );
+}
+
+/* Progress ring drawn for the dark hero; value is 0 to 1 */
+function ProgressRing({ value }) {
+  const r = 44;
+  const c = 2 * Math.PI * r;
+  const percent = Math.round(value * 100);
+  return (
+    <svg viewBox="0 0 100 100" role="img" aria-label={`${percent} percent submitted`}
+      className="h-24 w-24 shrink-0">
+      <circle cx="50" cy="50" r={r} fill="none" strokeWidth="7" className="stroke-white/15" />
+      {value > 0 && (
+        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="7" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c * (1 - value)} transform="rotate(-90 50 50)"
+          className="stroke-accent-light" />
+      )}
+      <text x="50" y="50" textAnchor="middle" dominantBaseline="central"
+        className="fill-white text-2xl font-semibold">
+        {percent}%
+      </text>
+    </svg>
+  );
+}
+
+function ProjectHero({ firstName, team, isLeader, milestones, next }) {
+  const done = milestones.filter((m) => m.mySubmission).length;
+  const hasMilestones = milestones.length > 0;
+
+  return (
+    <section aria-labelledby="project-heading"
+      className="mb-10 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="bg-ink text-white">
+        <div aria-hidden="true" className="h-1 bg-accent-light" />
+        <div className="flex flex-col gap-6 px-5 py-7 sm:px-8 sm:py-9 @2xl:flex-row @2xl:items-center @2xl:justify-between">
+          <div className="min-w-0">
+            <p className="text-lg text-accent-light">Welcome, {firstName}</p>
+            <h1 id="project-heading"
+              className="mt-1 wrap-break-word text-2xl font-semibold leading-tight sm:text-3xl">
+              {team.projectTitle}
+            </h1>
+            <p className="mt-1 wrap-break-word text-base text-slate-300">{team.name}</p>
+          </div>
+          {hasMilestones && (
+            <div className="flex items-center gap-4 @2xl:flex-col @2xl:gap-2 @2xl:text-center">
+              <ProgressRing value={done / milestones.length} />
+              <p className="text-slate-300">{done} of {milestones.length} submitted</p>
+            </div>
+          )}
+        </div>
+
+        <dl className="grid grid-cols-3 divide-x divide-white/15 border-t border-white/15">
+          {[
+            ['Section', team.section],
+            ['Members', team.memberCount],
+            ['Your role', isLeader ? 'Team leader' : 'Member'],
+          ].map(([label, value]) => (
+            <div key={label} className="min-w-0 px-4 py-3 sm:px-8">
+              <dt className="text-sm text-slate-400">{label}</dt>
+              <dd className="wrap-break-word text-lg font-semibold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      {hasMilestones && (
+        <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          {next ? (
+            <>
+              <div className="min-w-0 border-l-4 border-accent pl-4">
+                <p className="text-accent">Next deadline, week {next.weekNumber}</p>
+                <p className="wrap-break-word text-xl font-semibold text-ink">{next.title}</p>
+                <div className="flex flex-wrap gap-x-4 text-slate-600">
+                  <span>{formatDate(next.deadline)}</span>
+                  <Countdown deadline={next.deadline} />
+                </div>
+              </div>
+              <Link to={`/milestones/${next.id}`} className={primaryButton}>
+                Open milestone
+              </Link>
+            </>
+          ) : (
+            <p className="text-xl text-slate-600">No upcoming deadlines.</p>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -71,96 +145,32 @@ export default function StudentDashboardPage() {
   if (!hasTeam) {
     return (
       <>
-        <PageHeader
-          title={`Welcome, ${firstName}`}
-          subtitle="Your student dashboard"
-        />
+        <PageHeader title={`Welcome, ${firstName}`} subtitle="Your student dashboard" />
         <EmptyState
           title="You are not in a team yet."
           message="Create or join a team to unlock milestones, track contributions, and submit your coursework."
-          action={
-            <Link to="/team/create" className={linkButton}>
-              Create your team
-              <ArrowIcon className="h-4 w-4" />
-            </Link>
-          }
+          action={<Link to="/team/create" className={primaryButton}>Create your team</Link>}
         />
       </>
     );
   }
 
   const milestones = [...(data ?? [])].sort((a, b) => a.weekNumber - b.weekNumber);
+  const now = new Date();
+  const upcoming = milestones
+    .filter((m) => new Date(m.deadline) > now)
+    .sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+  const next = upcoming.find((m) => !m.mySubmission) ?? upcoming[0];
 
   return (
-    <>
-      <PageHeader
-        title={`Welcome, ${firstName}`}
-        subtitle="Your student overview"
+    <div className="@container">
+      <ProjectHero
+        firstName={firstName}
+        team={team}
+        isLeader={isLeader}
+        milestones={milestones}
+        next={next}
       />
-
-      {/* ===== Team summary card ===== */}
-      <section
-        aria-labelledby="team-heading"
-        className="relative mb-8 overflow-hidden rounded-2xl border border-slate-200
-                   bg-linear-to-br from-[#0B1F3A] via-[#122c4f] to-[#0B1F3A]
-                   text-white shadow-md"
-      >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10" />
-          <div className="absolute -bottom-20 -left-12 h-48 w-48 rounded-full border border-white/8" />
-          <div className="absolute right-10 top-10 h-24 w-24 rounded-3xl border border-white/8" />
-        </div>
-
-        <div className="relative z-10 p-5 sm:p-6">
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-blue-200/80">
-              Your team
-            </p>
-            {isLeader && (
-              <span className="inline-flex items-center rounded-full bg-white/10
-                               px-2.5 py-0.5 text-xs font-medium text-white
-                               ring-1 ring-white/20">
-                Team Leader
-              </span>
-            )}
-          </div>
-
-          <h2 id="team-heading" className="text-2xl font-semibold tracking-tight">
-            {team.name}
-          </h2>
-
-          <dl className="mt-5 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-              <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-                Section
-              </dt>
-              <dd className="mt-1 text-base font-semibold">{team.section}</dd>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-              <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-                Project title
-              </dt>
-              <dd className="mt-1 text-base font-semibold">{team.projectTitle}</dd>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-              <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-                Members
-              </dt>
-              <dd className="mt-1 text-base font-semibold">{team.memberCount}</dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      {/* ===== Milestones ===== */}
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-slate-900">Milestones</h2>
-        {milestones.length > 0 && (
-          <span className="text-xs font-medium text-slate-500">
-            {milestones.length} published
-          </span>
-        )}
-      </div>
 
       {loading && !data ? (
         <Spinner />
@@ -169,55 +179,69 @@ export default function StudentDashboardPage() {
       ) : milestones.length === 0 ? (
         <EmptyState title="No milestones have been published yet." />
       ) : (
-        <ul className="space-y-3">
-          {milestones.map((m) => (
-            <li
-              key={m.id}
-              className="group relative overflow-hidden rounded-2xl border border-slate-200
-                         bg-white p-5 pl-6 transition hover:border-slate-300 hover:shadow-md"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute inset-y-0 left-0 w-1 bg-blue-600/80 transition group-hover:bg-blue-600"
-              />
+        <>
+          <div className="mb-5 flex items-center gap-4">
+            <h2 className="text-2xl font-semibold text-ink">Course timeline</h2>
+            <div aria-hidden="true" className="h-px flex-1 bg-slate-300" />
+          </div>
 
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-full bg-blue-50
-                                     px-2.5 py-0.5 text-[11px] font-semibold
-                                     uppercase tracking-wider text-blue-700
-                                     ring-1 ring-blue-100">
-                      Week {m.weekNumber}
+          <ol>
+            {milestones.map((m) => {
+              const isNext = m.id === next?.id;
+              return (
+                <li key={m.id} className="group flex gap-3 sm:gap-5">
+                  <div className="flex flex-col items-center">
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2
+                                  text-base font-semibold ${
+                                    m.mySubmission
+                                      ? 'border-ink bg-ink text-white'
+                                      : isNext
+                                        ? 'border-accent bg-accent text-white'
+                                        : 'border-slate-400 bg-white text-ink'
+                                  }`}
+                    >
+                      <span className="sr-only">Week </span>
+                      {m.weekNumber}
                     </span>
-                    <SubmissionBadges submission={m.mySubmission} />
+                    <span aria-hidden="true" className="w-0.5 flex-1 bg-slate-300 group-last:hidden" />
                   </div>
 
-                  <h3 className="mt-2 text-lg font-semibold text-slate-900">
-                    {m.title}
-                  </h3>
-
-                  <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
-                    <CalendarIcon className="h-4 w-4 text-slate-400" />
-                    <span className="font-medium text-slate-800">{formatDate(m.deadline)}</span>
-                    <span className="text-slate-300">·</span>
-                    <Countdown deadline={m.deadline} />
-                  </p>
-                </div>
-
-                <Link
-                  to={`/milestones/${m.id}`}
-                  aria-label={`Open week ${m.weekNumber}: ${m.title}`}
-                  className={linkButton}
-                >
-                  Open
-                  <ArrowIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
-                </Link>
-              </div>
-            </li>
-          ))}
-        </ul>
+                  <div
+                    className={`mb-4 flex min-w-0 flex-1 flex-col gap-4 rounded-xl border bg-white p-4 sm:p-5
+                                @2xl:flex-row @2xl:items-center @2xl:justify-between ${
+                                  isNext ? 'border-accent shadow-md' : 'border-slate-200'
+                                }`}
+                  >
+                    <div className="min-w-0">
+                      <h3 className="wrap-break-word text-xl font-semibold leading-snug text-ink">
+                        {m.title}
+                      </h3>
+                      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-slate-600">
+                        <span>Due {formatDate(m.deadline)}</span>
+                        <Countdown deadline={m.deadline} />
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        <SubmissionBadges
+                          submission={m.mySubmission}
+                          overdue={new Date(m.deadline) < now}
+                        />
+                      </div>
+                    </div>
+                    <Link
+                      to={`/milestones/${m.id}`}
+                      aria-label={`Open week ${m.weekNumber}: ${m.title}`}
+                      className={outlineButton}
+                    >
+                      Open
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </>
       )}
-    </>
+    </div>
   );
 }
