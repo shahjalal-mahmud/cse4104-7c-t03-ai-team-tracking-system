@@ -1,32 +1,46 @@
 import { useEffect, useRef, useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import Header from './Header.jsx';
 import Sidebar from './Sidebar.jsx';
 
 export default function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef(null);
+  const contentRef = useRef(null);
   const mainRef = useRef(null);
 
+  // While the mobile drawer is open: lock scroll, disable the page behind it,
+  // close on Escape or when the screen grows to desktop size.
   useEffect(() => {
     if (!menuOpen) return undefined;
+
+    const content = contentRef.current;
+    const menuButton = menuButtonRef.current;
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const previousOverflow = document.body.style.overflow;
+
     const onKey = (e) => {
-      if (e.key === 'Escape') {
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
-      }
+      if (e.key === 'Escape') setMenuOpen(false);
     };
+    const onResize = (e) => {
+      if (e.matches) setMenuOpen(false);
+    };
+
+    document.body.style.overflow = 'hidden';
+    content?.setAttribute('inert', '');
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    desktop.addEventListener('change', onResize);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      content?.removeAttribute('inert');
+      document.removeEventListener('keydown', onKey);
+      desktop.removeEventListener('change', onResize);
+      menuButton?.focus();
+    };
   }, [menuOpen]);
 
-  const closeMenu = () => {
-    setMenuOpen(false);
-    menuButtonRef.current?.focus();
-  };
-
   return (
-    <div className="flex min-h-screen flex-col bg-linear-to-br from-slate-100 via-blue-50 to-indigo-100">
+    <div className="flex min-h-screen bg-slate-100 text-slate-900">
       <a
         href="#main-content"
         onClick={(e) => {
@@ -41,27 +55,41 @@ export default function AppShell() {
         Skip to main content
       </a>
 
-      <Header
-        menuOpen={menuOpen}
-        onMenuToggle={() => setMenuOpen((o) => !o)}
-        menuButtonRef={menuButtonRef}
-      />
+      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
 
-      <div className="flex flex-1">
-        <Sidebar open={menuOpen} onClose={closeMenu} />
+      <div ref={contentRef} className="flex min-w-0 flex-1 flex-col">
+        {/* Phones only: a slim bar to open the sidebar */}
+        <div className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b
+                        border-slate-200 bg-white/90 px-3 backdrop-blur md:hidden">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            aria-controls="app-sidebar"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl
+                       text-[#0B1F3A] transition hover:bg-slate-100 active:scale-95
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+              strokeLinecap="round" className="h-5 w-5" aria-hidden="true">
+              <path d="M4 7h16M4 12h10M4 17h16" />
+            </svg>
+          </button>
+          <span className="text-base font-semibold tracking-tight text-[#0B1F3A]">
+            CourseLens
+          </span>
+        </div>
 
         <main
           id="main-content"
           ref={mainRef}
           tabIndex={-1}
-          className="min-w-0 flex-1 outline-none"
+          className="flex-1 outline-none"
         >
-          <div className="mx-auto w-full max-w-6xl p-4 md:p-6 lg:p-8">
-            <div className="min-h-[calc(100vh-10rem)] rounded-2xl border border-slate-200/80
-                            bg-linear-to-br from-slate-50 via-blue-50/40 to-indigo-50/30
-                            p-5 shadow-sm md:p-7 lg:p-8">
-              <Outlet />
-            </div>
+          <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+            <Outlet />
           </div>
         </main>
       </div>
