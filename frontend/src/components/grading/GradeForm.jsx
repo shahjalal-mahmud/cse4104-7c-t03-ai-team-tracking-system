@@ -16,6 +16,23 @@ import GradeStatusBar from './GradeStatusBar.jsx';
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
+/* ---------- Icons ---------- */
+const AlertIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+    strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M10.3 3.7 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z" />
+    <path d="M12 9v4M12 17h.01" />
+  </svg>
+);
+
+const InfoIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+    strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 16v-4M12 8h.01" />
+  </svg>
+);
+
 function buildInitial(rubric, grade) {
   const scores = {};
   rubric.forEach((c) => {
@@ -76,6 +93,9 @@ function GradeEditor({ submission, milestone, grade, onSaved, onChanged }) {
       return raw !== '' && Number.isFinite(n) ? sum + n : sum;
     }, 0),
   );
+
+  const maxTotal = Number(milestone.maxMarks) || 0;
+  const pct = maxTotal > 0 ? Math.min(100, Math.round((total / maxTotal) * 100)) : 0;
 
   const setField = (id, key, value) => {
     setForm((f) => ({ ...f, scores: { ...f.scores, [id]: { ...f.scores[id], [key]: value } } }));
@@ -210,75 +230,137 @@ function GradeEditor({ submission, milestone, grade, onSaved, onChanged }) {
       <GradeStatusBar grade={grade} />
 
       {banner && (
-        <div role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
-          {banner}
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-red-200
+                     bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+          <p>{banner}</p>
         </div>
       )}
+
       {approved && (
-        <p className="text-sm text-slate-700">
-          Note: editing an approved grade and saving it returns it to Draft. You will need to
-          approve it again.
-        </p>
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200
+                        bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <p>
+            Editing an approved grade and saving it returns it to <strong>Draft</strong>.
+            You will need to approve it again.
+          </p>
+        </div>
       )}
+
       {published && (
-        <p className="text-sm text-slate-700">
-          This grade is published and read-only. Unpublish it to make changes.
-        </p>
+        <div className="flex items-start gap-2.5 rounded-xl border border-blue-200
+                        bg-blue-50 px-4 py-3 text-sm text-blue-800">
+          <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+          <p>
+            This grade is published and read-only. Unpublish it to make changes.
+          </p>
+        </div>
       )}
 
-      <ul className="space-y-4">
-        {rubric.map((c) => (
-          <li key={c.id} className="space-y-3 rounded border border-slate-200 p-4">
-            <div>
-              <h3 className="text-lg font-semibold text-slate-900">{c.title}</h3>
-              {c.description && <p className="text-slate-700">{c.description}</p>}
-              <p className="text-sm text-slate-600">Max points: {c.maxPoints}</p>
+      {/* ===== Rubric criteria ===== */}
+      <div className="space-y-4">
+        {rubric.map((c, idx) => (
+          <div
+            key={c.id}
+            className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4
+                       transition hover:border-blue-200 hover:bg-white"
+          >
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center
+                                 rounded-lg bg-linear-to-br from-blue-500 to-indigo-500
+                                 text-xs font-bold text-white shadow-sm">
+                  {idx + 1}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold text-[#0B1F3A]">{c.title}</h3>
+                  {c.description && (
+                    <p className="mt-1 text-sm text-slate-600">{c.description}</p>
+                  )}
+                </div>
+              </div>
+              <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px]
+                               font-semibold text-blue-700 ring-1 ring-blue-100">
+                Max {c.maxPoints}
+              </span>
             </div>
-            <Input
-              id={`score-${c.id}`}
-              label={`Score (0 to ${c.maxPoints})`}
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              min="0"
-              max={c.maxPoints}
-              value={form.scores[c.id].score}
-              error={errors[c.id]?.score}
-              disabled={published || anyBusy}
-              onChange={(e) => setField(c.id, 'score', e.target.value)}
-            />
-            <Textarea
-              id={`comment-${c.id}`}
-              label="Comment"
-              rows={3}
-              hint={`${form.scores[c.id].comment.length}/1000 characters (at least 10 needed to approve)`}
-              value={form.scores[c.id].comment}
-              error={errors[c.id]?.comment}
-              disabled={published || anyBusy}
-              onChange={(e) => setField(c.id, 'comment', e.target.value)}
-            />
-          </li>
+
+            <div className="space-y-4">
+              <Input
+                id={`score-${c.id}`}
+                label={`Score (0 to ${c.maxPoints})`}
+                type="number"
+                inputMode="decimal"
+                step="0.01"
+                min="0"
+                max={c.maxPoints}
+                value={form.scores[c.id].score}
+                error={errors[c.id]?.score}
+                disabled={published || anyBusy}
+                onChange={(e) => setField(c.id, 'score', e.target.value)}
+              />
+              <Textarea
+                id={`comment-${c.id}`}
+                label="Comment"
+                rows={3}
+                hint={`${form.scores[c.id].comment.length}/1000 characters (at least 10 needed to approve)`}
+                value={form.scores[c.id].comment}
+                error={errors[c.id]?.comment}
+                disabled={published || anyBusy}
+                onChange={(e) => setField(c.id, 'comment', e.target.value)}
+              />
+            </div>
+          </div>
         ))}
-      </ul>
+      </div>
 
-      <p className="text-lg font-semibold text-slate-900">
-        Total: {total} / {milestone.maxMarks}
-      </p>
+      {/* ===== Live total card ===== */}
+      <div className="rounded-2xl border border-blue-200 bg-linear-to-br
+                      from-blue-50/70 via-white to-indigo-50/60 p-4 shadow-sm">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-700">
+            Running total
+          </p>
+          <p className="text-xl font-bold tracking-tight text-[#0B1F3A]">
+            {total}
+            <span className="text-sm font-semibold text-slate-500">
+              {' '}/ {maxTotal}
+            </span>
+          </p>
+        </div>
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white">
+          <div
+            className="h-full rounded-full bg-linear-to-r from-blue-500 to-indigo-500 transition-all"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+        <p className="mt-2 text-right text-[11px] font-medium text-slate-500">
+          {pct}% of max marks
+        </p>
+      </div>
 
-      <Textarea
-        id="grade-feedback"
-        label="Overall feedback"
-        rows={5}
-        hint={`${form.feedback.length}/5000 characters`}
-        value={form.feedback}
-        error={errors.feedback}
-        disabled={published || anyBusy}
-        onChange={(e) => {
-          setForm((f) => ({ ...f, feedback: e.target.value }));
-          setErrors((er) => (er.feedback ? { ...er, feedback: '' } : er));
-        }}
-      />
+      {/* ===== Overall feedback ===== */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <Textarea
+          id="grade-feedback"
+          label="Overall feedback"
+          rows={5}
+          hint={`${form.feedback.length}/5000 characters`}
+          value={form.feedback}
+          error={errors.feedback}
+          disabled={published || anyBusy}
+          onChange={(e) => {
+            setForm((f) => ({ ...f, feedback: e.target.value }));
+            setErrors((er) => (er.feedback ? { ...er, feedback: '' } : er));
+          }}
+        />
+      </div>
 
+      {/* ===== Actions ===== */}
       <div className="flex flex-wrap gap-3">
         {published && (
           <Button
@@ -307,7 +389,12 @@ function GradeEditor({ submission, milestone, grade, onSaved, onChanged }) {
         )}
         {!published && !approved && (
           <>
-            <Button variant="secondary" loading={busy === 'save'} disabled={anyBusy} onClick={save}>
+            <Button
+              variant="secondary"
+              loading={busy === 'save'}
+              disabled={anyBusy}
+              onClick={save}
+            >
               Save draft
             </Button>
             <Button disabled={anyBusy} onClick={askApprove}>
@@ -316,11 +403,16 @@ function GradeEditor({ submission, milestone, grade, onSaved, onChanged }) {
           </>
         )}
       </div>
+
       {approved && dirty && (
-        <p className="text-sm text-slate-700">Save your changes before publishing.</p>
+        <p className="text-sm font-medium text-amber-700">
+          Save your changes before publishing.
+        </p>
       )}
 
-      <p className="text-sm text-slate-700">Students see the grade only after you publish it.</p>
+      <p className="text-xs text-slate-500">
+        Students see the grade only after you publish it.
+      </p>
 
       {dlg && (
         <ConfirmDialog
@@ -355,7 +447,8 @@ export default function GradeForm({ submission, onChanged }) {
   if ((mLoading && !milestone) || (gLoading && !grade)) return <Spinner />;
   if (mError && !milestone)
     return <ErrorState message={getErrorMessage(mError)} onRetry={mReload} />;
-  if (gError && !grade) return <ErrorState message={getErrorMessage(gError)} onRetry={gReload} />;
+  if (gError && !grade)
+    return <ErrorState message={getErrorMessage(gError)} onRetry={gReload} />;
   if (!milestone?.rubric?.length) {
     return (
       <EmptyState
