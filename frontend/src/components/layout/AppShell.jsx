@@ -26,7 +26,7 @@ export default function AppShell() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#EEF2F7]">
+    <div className="flex min-h-screen flex-col bg-linear-to-br from-slate-100 via-blue-50 to-indigo-100">
       <a
         href="#main-content"
         onClick={(e) => {
@@ -56,10 +56,10 @@ export default function AppShell() {
           tabIndex={-1}
           className="min-w-0 flex-1 outline-none"
         >
-          {/* Added min-height so the white card stretches beautifully */}
           <div className="mx-auto w-full max-w-6xl p-4 md:p-6 lg:p-8">
-            <div className="min-h-[calc(100vh-10rem)] rounded-2xl border border-slate-200 bg-white p-5
-                            shadow-sm md:p-7 lg:p-8">
+            <div className="min-h-[calc(100vh-10rem)] rounded-2xl border border-slate-200/80
+                            bg-linear-to-br from-slate-50 via-blue-50/40 to-indigo-50/30
+                            p-5 shadow-sm md:p-7 lg:p-8">
               <Outlet />
             </div>
           </div>
