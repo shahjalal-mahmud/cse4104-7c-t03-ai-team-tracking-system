@@ -1,4 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
+
+/* CourseLens theme: change colours and fonts here only */
+@theme {
+  --font-sans: 'EB Garamond', Georgia, serif;
+  --font-serif: 'EB Garamond', Georgia, serif;
+
+  --color-ink: #14213d;
+  --color-ink-hover: #263a66;
+  --color-accent: #0f6e6a;
+  --color-accent-hover: #0b5653;
+  --color-accent-light: #8fd3c8;
+  --color-paper: #f5f7f9;
+
+  /* Existing blue-* and sky-* classes on every page now follow the theme */
+  --color-blue-50: #eef2f8;
+  --color-blue-100: #dce3f0;
+  --color-blue-200: #bcc8e0;
+  --color-blue-300: #91a3c8;
+  --color-blue-400: #5b719f;
+  --color-blue-500: #263a66;
+  --color-blue-600: #1b2d52;
+  --color-blue-700: #14213d;
+  --color-blue-800: #101b33;
+  --color-blue-900: #0b1426;
+  --color-sky-300: #b4e2db;
+  --color-sky-400: #8fd3c8;
+  --color-sky-500: #0f6e6a;
+}
 
 @layer base {
   html {
@@ -10,11 +39,12 @@
     margin: 0;
     min-width: 360px;
     line-height: 1.5;
+    font-variant-numeric: lining-nums;
     @apply bg-white text-slate-800 antialiased;
   }
 
   :focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid #2a9d8f;
     outline-offset: 2px;
   }
 
