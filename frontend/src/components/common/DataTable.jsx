@@ -1,35 +1,47 @@
-export default function DataTable({ columns, rows, rowKey = 'id', caption, emptyMessage }) {
-  if (rows.length === 0 && emptyMessage) {
-    return <p className="rounded border border-slate-200 p-4 text-slate-600">{emptyMessage}</p>;
+export default function DataTable({ columns, rows, rowKey, caption, emptyMessage = 'No data.' }) {
+  if (!rows?.length) {
+    return (
+      <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60
+                    px-4 py-8 text-center text-sm text-slate-500">
+        {emptyMessage}
+      </p>
+    );
   }
-  const keyOf = (row) => (typeof rowKey === 'function' ? rowKey(row) : row[rowKey]);
+
+  const getKey = (row) => (typeof rowKey === 'function' ? rowKey(row) : row[rowKey]);
 
   return (
-    <div
-      role="region"
-      aria-label={caption || 'Data table'}
-      tabIndex={0}
-      className="overflow-x-auto rounded border border-slate-200"
-    >
-      <table className="w-full border-collapse text-left text-base">
-        {caption && (
-          <caption className="p-3 text-left font-semibold text-slate-900">{caption}</caption>
-        )}
-        <thead className="bg-slate-100 text-slate-900">
-          <tr>
-            {columns.map((col) => (
-              <th key={col.key} scope="col" className="whitespace-nowrap px-3 py-2 font-semibold">
-                {col.header}
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-full border-separate border-spacing-0 text-sm">
+        {caption && <caption className="sr-only">{caption}</caption>}
+        <thead>
+          <tr className="text-left">
+            {columns.map((c) => (
+              <th
+                key={c.key}
+                scope="col"
+                className="whitespace-nowrap border-b border-slate-200 bg-slate-50/80
+                           px-4 py-3 text-[11px] font-semibold uppercase tracking-wider
+                           text-slate-500 first:rounded-tl-xl last:rounded-tr-xl"
+              >
+                {c.header}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={keyOf(row)} className="border-t border-slate-200 align-top">
-              {columns.map((col) => (
-                <td key={col.key} className="px-3 py-2">
-                  {col.render ? col.render(row) : (row[col.key] ?? '—')}
+            <tr
+              key={getKey(row)}
+              className="group transition hover:bg-blue-50/50"
+            >
+              {columns.map((c) => (
+                <td
+                  key={c.key}
+                  className="border-b border-slate-100 px-4 py-3.5 align-middle
+                             text-slate-700 last:border-b-0"
+                >
+                  {c.render ? c.render(row) : row[c.key]}
                 </td>
               ))}
             </tr>

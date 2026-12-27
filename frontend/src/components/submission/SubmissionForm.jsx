@@ -36,6 +36,75 @@ function validateFile(file, doc) {
   return '';
 }
 
+/* ---------- Icons ---------- */
+const AlertIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+    strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M10.3 3.7 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z" />
+    <path d="M12 9v4M12 17h.01" />
+  </svg>
+);
+
+const RepoIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+    strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+  </svg>
+);
+
+const ExternalLinkIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+    strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    <path d="M15 3h6v6" />
+    <path d="M10 14 21 3" />
+  </svg>
+);
+
+const UploadIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+    strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <path d="M17 8l-5-5-5 5" />
+    <path d="M12 3v12" />
+  </svg>
+);
+
+const FileCheckIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+    strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+    <path d="M14 2v6h6" />
+    <path d="m9 15 2 2 4-4" />
+  </svg>
+);
+
+/* ---------- Sub-section card ---------- */
+function SubSection({ icon: Icon, title, subtitle, accent = 'blue', children }) {
+  const accents = {
+    blue: 'from-blue-500 to-indigo-500',
+    emerald: 'from-emerald-500 to-teal-500',
+    amber: 'from-amber-500 to-orange-500',
+    slate: 'from-slate-600 to-slate-800',
+  };
+  return (
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex items-center gap-3 border-b border-slate-100
+                      bg-linear-to-r from-slate-50/80 to-white px-5 py-3.5 sm:px-6">
+        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg
+                          bg-linear-to-br ${accents[accent]} text-white shadow-sm`}>
+          <Icon className="h-4 w-4" />
+        </span>
+        <div>
+          <h2 className="text-sm font-semibold text-[#0B1F3A]">{title}</h2>
+          {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
+        </div>
+      </div>
+      <div className="p-4 sm:p-6">{children}</div>
+    </section>
+  );
+}
+
 export default function SubmissionForm({ milestone, team }) {
   const navigate = useNavigate();
   const toast = useToast();
@@ -126,93 +195,165 @@ export default function SubmissionForm({ milestone, team }) {
     }
   };
 
+  const selectedCount = docs.filter((d) => files[d.key]).length;
+
   return (
-    <div className="max-w-2xl">
+    <div className="space-y-6">
+      {/* ===== Error banner ===== */}
       {banner && (
-        <div role="alert" className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-800">
-          <strong>Error: </strong>
-          {banner}
-        </div>
-      )}
-      {checks.length > 0 && (
-        <div className="mb-6">
-          <h2 className="mb-2 text-lg font-semibold text-slate-900">Validation report</h2>
-          <ValidationReport checks={checks} />
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-red-200
+                     bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+          <div>
+            <strong className="font-semibold">Error: </strong>
+            {banner}
+          </div>
         </div>
       )}
 
-      <dl className="mb-6 rounded border border-slate-200 p-4">
-        <dt className="text-sm text-slate-600">Repository (read-only)</dt>
-        <dd>
+      {/* ===== Validation report ===== */}
+      {checks.length > 0 && (
+        <SubSection
+          icon={FileCheckIcon}
+          title="Validation report"
+          subtitle="Checks that failed on the server"
+          accent="amber"
+        >
+          <ValidationReport checks={checks} />
+        </SubSection>
+      )}
+
+      {/* ===== Repository card ===== */}
+      <div className="flex items-start gap-3 rounded-2xl border border-slate-200
+                      bg-white p-4 shadow-sm">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl
+                         bg-slate-100 text-slate-600">
+          <RepoIcon className="h-4 w-4" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Repository (read-only)
+          </p>
           <a
             href={team.repositoryUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="break-all font-medium text-blue-700 underline"
+            className="mt-1 inline-flex max-w-full items-center gap-1.5 break-all
+                       text-sm font-semibold text-blue-700 hover:underline"
           >
-            {team.repositoryUrl}
+            <span className="truncate">{team.repositoryUrl}</span>
+            <ExternalLinkIcon className="h-3.5 w-3.5 shrink-0" />
           </a>
-        </dd>
-      </dl>
+        </div>
+      </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
-        {milestone.requireLiveUrl && (
-          <Input
-            label="Live URL"
-            name="liveUrl"
-            type="url"
-            required
-            placeholder="https://example.com"
-            hint="Link to the running project (http or https)."
-            value={liveUrl}
-            error={errors.liveUrl}
-            onChange={(e) => {
-              setLiveUrl(e.target.value);
-              setErrors((er) => ({ ...er, liveUrl: '' }));
-            }}
-            onBlur={() => setErrors((er) => ({ ...er, liveUrl: liveUrlError() }))}
-          />
+      {/* ===== Main form ===== */}
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        {/* Live URL + Notes card */}
+        <SubSection
+          icon={UploadIcon}
+          title="Submission details"
+          subtitle="Links and notes for this milestone"
+          accent="blue"
+        >
+          <div className="space-y-5">
+            {milestone.requireLiveUrl && (
+              <Input
+                label="Live URL"
+                name="liveUrl"
+                type="url"
+                required
+                placeholder="https://example.com"
+                hint="Link to the running project (http or https)."
+                value={liveUrl}
+                error={errors.liveUrl}
+                onChange={(e) => {
+                  setLiveUrl(e.target.value);
+                  setErrors((er) => ({ ...er, liveUrl: '' }));
+                }}
+                onBlur={() =>
+                  setErrors((er) => ({ ...er, liveUrl: liveUrlError() }))
+                }
+              />
+            )}
+
+            <Textarea
+              label="Notes (optional)"
+              name="notes"
+              hint={`${notes.length} / 2000 characters`}
+              value={notes}
+              error={errors.notes}
+              onChange={(e) => {
+                setNotes(e.target.value);
+                setErrors((er) => ({ ...er, notes: '' }));
+              }}
+              onBlur={() =>
+                setErrors((er) => ({ ...er, notes: validateNotes(notes) }))
+              }
+            />
+          </div>
+        </SubSection>
+
+        {/* Files card */}
+        {docs.length > 0 && (
+          <SubSection
+            icon={FileCheckIcon}
+            title="Required documents"
+            subtitle={`Upload ${docs.length} file${docs.length === 1 ? '' : 's'} · ${selectedCount} selected`}
+            accent="emerald"
+          >
+            <div className="space-y-5">
+              {docs.map((d) => {
+                const chosen = files[d.key];
+                return (
+                  <div key={d.id} className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                    <Input
+                      label={d.isRequired ? d.label : `${d.label} (optional)`}
+                      name={d.key}
+                      type="file"
+                      accept={`.${d.ext}`}
+                      required={d.isRequired}
+                      hint={
+                        <>
+                          Expected file name:{' '}
+                          <code className="break-all font-semibold text-blue-700">
+                            {d.expected}
+                          </code>
+                        </>
+                      }
+                      error={errors[d.key]}
+                      onChange={(e) => handleFile(d, e)}
+                    />
+                    <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-600">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          chosen ? 'bg-emerald-500' : 'bg-slate-300'
+                        }`}
+                      />
+                      Chosen file:{' '}
+                      <span className="font-semibold text-[#0B1F3A]">
+                        {chosen ? chosen.name : 'none'}
+                      </span>
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </SubSection>
         )}
 
-        {docs.map((d) => (
-          <div key={d.id}>
-            <Input
-              label={d.isRequired ? d.label : `${d.label} (optional)`}
-              name={d.key}
-              type="file"
-              accept={`.${d.ext}`}
-              required={d.isRequired}
-              hint={
-                <>
-                  Expected file name: <code className="break-all font-semibold">{d.expected}</code>
-                </>
-              }
-              error={errors[d.key]}
-              onChange={(e) => handleFile(d, e)}
-            />
-            <p className="mt-1 break-all text-sm text-slate-700">
-              Chosen file: {files[d.key] ? files[d.key].name : 'none'}
-            </p>
-          </div>
-        ))}
-
-        <Textarea
-          label="Notes (optional)"
-          name="notes"
-          hint={`${notes.length} / 2000 characters`}
-          value={notes}
-          error={errors.notes}
-          onChange={(e) => {
-            setNotes(e.target.value);
-            setErrors((er) => ({ ...er, notes: '' }));
-          }}
-          onBlur={() => setErrors((er) => ({ ...er, notes: validateNotes(notes) }))}
-        />
-
-        <div className="flex flex-col-reverse gap-2 sm:flex-row">
+        {/* Footer actions */}
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center
+                        sm:justify-end">
           <Link
             to={`/milestones/${milestone.id}`}
-            className="inline-flex min-h-11 items-center justify-center rounded border border-slate-300 bg-white px-4 py-2 font-medium text-slate-800 hover:bg-slate-50"
+            className="inline-flex min-h-11 items-center justify-center rounded-full
+                       border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold
+                       text-slate-700 shadow-sm transition hover:bg-slate-50
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60"
           >
             Cancel
           </Link>
