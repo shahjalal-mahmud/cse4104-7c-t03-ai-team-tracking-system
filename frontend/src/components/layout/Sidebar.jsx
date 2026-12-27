@@ -54,12 +54,12 @@ const CreateTeamIcon = (props) => (
   </svg>
 );
 
-/* ---------- Nav Link Styling ---------- */
+/* ---------- Nav Link Styling (Navy Theme, white text) ---------- */
 const linkClass = ({ isActive }) =>
   `group flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm transition
    ${isActive
-     ? 'bg-blue-50 font-semibold text-blue-700'
-     : 'font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`;
+     ? 'bg-blue-600/30 font-semibold text-white ring-1 ring-blue-400/40'
+     : 'font-medium text-white hover:bg-white/10'}`;
 
 export default function Sidebar({ open, onClose }) {
   const { user, isInstructor } = useAuth();
@@ -98,16 +98,17 @@ export default function Sidebar({ open, onClose }) {
       <aside
         id="app-sidebar"
         className={`${open ? 'block' : 'hidden'} fixed inset-y-0 left-0 z-40
-                    w-64 overflow-y-auto border-r border-slate-200 bg-white
-                    md:static md:block md:w-60 md:shrink-0`}
+                    w-64 overflow-y-auto border-r border-slate-800
+                    bg-linear-to-b from-[#0B1F3A] via-[#0F2A4A] to-[#0B1F3A]
+                    text-white md:static md:block md:w-60 md:shrink-0`}
       >
         {/* Mobile header inside sidebar */}
-        <div className="flex items-center gap-2 border-b border-slate-200 p-3 md:hidden">
+        <div className="flex items-center gap-2 border-b border-slate-700/60 p-3 md:hidden">
           <div className="min-w-0 flex-1 leading-tight">
-            <div className="truncate text-sm font-semibold text-slate-900">
+            <div className="truncate text-sm font-semibold text-white">
               {user?.fullName}
             </div>
-            <div className="text-xs text-slate-500">
+            <div className="text-xs text-white/70">
               {isInstructor ? 'Instructor' : 'Student'}
             </div>
           </div>
@@ -115,17 +116,17 @@ export default function Sidebar({ open, onClose }) {
             type="button"
             onClick={onClose}
             className="ml-auto inline-flex h-9 shrink-0 items-center justify-center
-                       rounded-lg border border-slate-300 bg-white px-3 text-sm
-                       font-medium text-slate-700 transition hover:bg-slate-50
-                       focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+                       rounded-lg border border-slate-500 bg-white/10 px-3 text-sm
+                       font-medium text-white transition hover:bg-white/20
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60"
           >
             Close
           </button>
         </div>
 
         {/* Section label */}
-        <p className="px-5 pb-1 pt-4 text-[11px] font-semibold uppercase
-                      tracking-widest text-slate-400">
+        <p className="px-5 pb-1 pt-4 text-[15px] font-semibold uppercase
+                      tracking-widest text-white">
           Menu
         </p>
 
@@ -139,8 +140,8 @@ export default function Sidebar({ open, onClose }) {
                     {({ isActive }) => (
                       <>
                         <Icon
-                          className={`h-4 w-4 shrink-0 transition ${
-                            isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'
+                          className={`h-6 w-5 shrink-0 transition ${
+                            isActive ? 'text-white' : 'text-white/80 group-hover:text-white'
                           }`}
                         />
                         <span>{item.label}</span>
@@ -155,7 +156,7 @@ export default function Sidebar({ open, onClose }) {
 
         {/* Footer brand note (desktop) */}
         <div className="hidden px-5 py-4 md:block">
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-white/60">
             © {new Date().getFullYear()} CourseLens
           </p>
         </div>
