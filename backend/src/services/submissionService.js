@@ -10,6 +10,7 @@ import * as requirementModel from '../models/documentRequirementModel.js';
 import * as submissionModel from '../models/submissionModel.js';
 import * as fileModel from '../models/submissionFileModel.js';
 import * as validationModel from '../models/validationResultModel.js';
+import * as aiReportModel from '../models/aiReportModel.js';
 import { assertCanViewTeam } from './teamAccessService.js';
 import { validateSubmission } from './validationService.js';
 import { detectFileType } from './fileTypeService.js';
@@ -55,7 +56,18 @@ async function fullDto(user, row) {
     fileModel.listBySubmission(row.id),
     validationModel.listBySubmission(row.id),
   ]);
-  return { ...summaryDto(user, row), files: files.map(fileDto), validation: checks.map(checkDto) };
+
+  const dto = { ...summaryDto(user, row), files: files.map(fileDto), validation: checks.map(checkDto) };
+  if (user.role !== 'instructor') return dto;
+
+  const reports = await aiReportModel.listBySubmission(row.id, true);
+  dto.aiReviews = reports.map((r) => ({
+    id: r.id,
+    status: r.status,
+    createdAt: r.created_at,
+    dismissed: r.dismissed_at !== null,
+  }));
+  return dto;
 }
 
 // Steps 2-6 of doc 08 section 7.3 (step 1, receivedAt, is the route middleware).

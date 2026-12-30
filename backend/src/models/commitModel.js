@@ -142,3 +142,12 @@ export async function listForAi(teamId, from, to, excludeMerge, excludeBot, clie
   );
   return rows;
 }
+
+export async function listUrlsByShas(teamId, shas, client = pool) {
+  if (!shas.length) return [];
+  const { rows } = await client.query(
+    'SELECT DISTINCT ON (sha) sha, html_url FROM commits WHERE team_id = $1 AND sha = ANY($2::text[])',
+    [teamId, shas]
+  );
+  return rows;
+}

@@ -10,6 +10,7 @@ import * as milestoneModel from '../models/milestoneModel.js';
 import * as submissionModel from '../models/submissionModel.js';
 import * as teamModel from '../models/teamModel.js';
 import * as teamMemberModel from '../models/teamMemberModel.js';
+import * as userModel from '../models/userModel.js';
 import { buildAiInput } from './aiInputBuilder.js';
 import { buildUserMessage, PROMPT_VERSION, SYSTEM_INSTRUCTION } from './aiPrompt.js';
 import { parseOutput, resolveOutput } from './aiOutput.js';
@@ -91,6 +92,73 @@ export async function requestReview(user, submissionId) {
 
   runInBackground(() => runReview(report.id, submission.id, input), `ai-review ${report.id}`);
   return toReviewDto({ ...report, requested_by_name: user.fullName });
+}
+
+async function findReview(reviewId) {
+  const row = await aiReportModel.findById(reviewId);
+  if (!row) throw new AppError('NOT_FOUND', 404, 'AI review not found.');
+  return row;
+}
+
+// Real names and commit URLs are added only here, at view time.
+async function buildReviewDto(row) {
+  if (row.status !== 'completed') return toReviewDto(row);
+
+  const submission = await submissionModel.findById(row.submission_id);
+  const flagRows = await aiFlagModel.listByReport(row.id);
+
+  const userIds = new Set(
+    [...Object.values(row.label_map), ...flagRows.map((f) => f.member_user_id)].filter(Boolean)
+  );
+  const users = await Promise.all([...userIds].map((id) => userModel.findById(id)));
+  const members = new Map(
+    users.filter(Boolean).map((u) => [u.id, { userId: u.id, fullName: u.full_name }])
+  );
+
+  const shas = [...new Set(flagRows.flatMap((f) => f.evidence_commit_shas))];
+  const commits = await commitModel.listUrlsByShas(submission.team_id, shas);
+  const urls = new Map(commits.map((c) => [c.sha, c.html_url]));
+
+  const result = {
+    summary: row.result.summary,
+    memberSummaries: row.result.memberSummaries.map((m) => ({
+      label: m.label,
+      member: members.get(row.label_map[m.label]) ?? null,
+      summary: m.summary,
+    })),
+    droppedFlagCount: row.result.droppedFlagCount,
+  };
+  const flags = flagRows.map((f) => ({
+    id: f.id,
+    flagType: f.flag_type,
+    severity: f.severity,
+    member: members.get(f.member_user_id) ?? null,
+    title: f.title,
+    description: f.description,
+    evidenceCommits: f.evidence_commit_shas.map((sha) => ({ sha, htmlUrl: urls.get(sha) ?? null })),
+  }));
+  return toReviewDto(row, { result, flags });
+}
+
+export async function listReviews(submissionId, includeDismissed) {
+  const submission = await submissionModel.findById(submissionId);
+  if (!submission) throw new AppError('NOT_FOUND', 404, 'Submission not found.');
+  const rows = await aiReportModel.listBySubmission(submission.id, includeDismissed);
+  return Promise.all(rows.map(buildReviewDto));
+}
+
+export async function getReview(reviewId) {
+  return buildReviewDto(await findReview(reviewId));
+}
+
+export async function dismissReview(user, reviewId) {
+  const row = await findReview(reviewId);
+  await withTransaction(async (client) => {
+    await submissionModel.lockById(row.submission_id, client);
+    await aiReportModel.dismiss(row.id, user.id, client);
+    await recomputeSubmissionStatus(row.submission_id, client);
+  });
+  return getReview(row.id);
 }
 
 // Must never leave the report pending.
