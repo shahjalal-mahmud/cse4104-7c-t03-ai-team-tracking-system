@@ -18,7 +18,8 @@
     "smoke:milestones": "node scripts/smoke-test-milestones.js",
     "smoke:sync": "node scripts/smoke-test-sync.js",
     "smoke:submissions": "node scripts/smoke-test-submissions.js",
-    "smoke:grading": "node scripts/smoke-test-grading.js"
+    "smoke:grading": "node scripts/smoke-test-grading.js",
+    "smoke:gemini": "node scripts/smoke-test-gemini.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

@@ -13,6 +13,11 @@ const schema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   SUPABASE_BUCKET: z.string().min(1),
   GITHUB_TOKEN: z.string().min(1),
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z
+    .string()
+    .optional()
+    .transform((value) => value || 'gemini-3.1-flash-lite'),
   SEED_INSTRUCTOR_NAME: z.string().optional(),
   SEED_INSTRUCTOR_EMAIL: z.string().optional(),
   SEED_INSTRUCTOR_PASSWORD: z.string().optional(),

@@ -130,3 +130,24 @@ export async function countExcluded(teamId, from, to, excludeMerge, excludeBot, 
   );
   return rows[0];
 }
+
+// Counted commits with the fields the AI input builder needs, oldest first.
+export async function listForAi(teamId, from, to, excludeMerge, excludeBot, client = pool) {
+  const { rows } = await client.query(
+    `SELECT sha, message, author_login, author_name, author_email, member_user_id, authored_at,
+       additions, deletions, files_changed, html_url
+     FROM commits WHERE team_id = $1 AND ${inPeriod('')} AND ${kept('')}
+     ORDER BY authored_at, sha`,
+    [teamId, from, to, excludeMerge, excludeBot]
+  );
+  return rows;
+}
+
+export async function listUrlsByShas(teamId, shas, client = pool) {
+  if (!shas.length) return [];
+  const { rows } = await client.query(
+    'SELECT DISTINCT ON (sha) sha, html_url FROM commits WHERE team_id = $1 AND sha = ANY($2::text[])',
+    [teamId, shas]
+  );
+  return rows;
+}

@@ -24,6 +24,12 @@ const messages = {
   GRADE_PUBLISHED: 'A published grade cannot be edited. Unpublish it first.',
   TEAM_TOO_SMALL: 'Your team does not have enough members to submit.',
   REPOSITORY_LOCKED: 'The repository cannot be changed.',
+  NO_COMMIT_DATA: 'There are no counted commits in this period. Sync the repository first.',
+  AI_REVIEW_IN_PROGRESS: 'An AI review is already running for this submission.',
+  RATE_LIMITED: 'You can request at most 10 AI reviews per hour. Please try later.',
+  AI_UNAVAILABLE: 'The AI service is not available right now. Please try again.',
+  AI_INVALID_OUTPUT: 'The AI answer could not be read. Please try again.',
+  INTERRUPTED: 'The server restarted before the review finished. Please try again.',
   INTERNAL_ERROR: GENERIC,
 };
 

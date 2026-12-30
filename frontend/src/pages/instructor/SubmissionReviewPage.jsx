@@ -4,6 +4,7 @@ import { milestoneApi } from '../../api/milestoneApi.js';
 import { submissionApi } from '../../api/submissionApi.js';
 import { teamApi } from '../../api/teamApi.js';
 import ContributionCharts from '../../components/charts/ContributionCharts.jsx';
+import AiReviewPanel from '../../components/ai/AiReviewPanel.jsx';
 import Button from '../../components/common/Button.jsx';
 import ErrorState from '../../components/common/ErrorState.jsx';
 import Spinner from '../../components/common/Spinner.jsx';
@@ -160,8 +161,8 @@ export default function SubmissionReviewPage() {
     () =>
       teamId && milestoneId
         ? Promise.all([teamApi.get(teamId), milestoneApi.get(milestoneId)]).then(([t, m]) => ({
-            data: { team: t.data, milestone: m.data },
-          }))
+          data: { team: t.data, milestone: m.data },
+        }))
         : Promise.resolve({ data: null }),
     [teamId, milestoneId],
   );
@@ -324,13 +325,26 @@ export default function SubmissionReviewPage() {
             subtitle="Automated checks on the submission"
             accent="emerald"
           >
-            <ValidationReport checks={submission.validation?.checks} />
+            <ValidationReport checks={submission.validation?.checks ?? submission.validation} />
           </SectionCard>
 
           <ContributionSection
             teamId={submission.teamId}
             milestoneId={submission.milestoneId}
           />
+
+          <SectionCard
+            icon={SparkIcon}
+            title="AI review"
+            subtitle="Advisory summary of commit activity"
+            accent="slate"
+          >
+            <AiReviewPanel
+              key={submission.id}
+              submissionId={submission.id}
+              onChanged={reloadSubmission}
+            />
+          </SectionCard>
         </div>
 
         {/* Right column: Grade */}
