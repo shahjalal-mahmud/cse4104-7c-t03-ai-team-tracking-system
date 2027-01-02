@@ -1,10 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 
 /* CourseLens theme: change colours and fonts here only */
 @theme {
-  --font-sans: 'EB Garamond', Georgia, serif;
-  --font-serif: 'EB Garamond', Georgia, serif;
+  --font-sans: 'Mulish', system-ui, sans-serif;
+  --font-serif: 'Marcellus', Georgia, serif;
 
   --color-ink: #14213d;
   --color-ink-hover: #263a66;
@@ -41,6 +41,14 @@
     line-height: 1.5;
     font-variant-numeric: lining-nums;
     @apply bg-white text-slate-800 antialiased;
+  }
+
+  /* Marcellus has one weight, so stop the browser from faking bold */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-synthesis-weight: none;
   }
 
   :focus-visible {
