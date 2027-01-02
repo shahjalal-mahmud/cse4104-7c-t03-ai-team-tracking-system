@@ -4,7 +4,38 @@ import {
 } from 'recharts';
 import ChartCard from './ChartCard.jsx';
 
-const PALETTE = ['#2563eb', '#6366f1', '#0ea5e9', '#8b5cf6', '#14b8a6', '#f59e0b', '#ef4444'];
+/* Tailwind violet/blue/slate scale → actual hex for Recharts SVG props */
+const C = {
+  violet950: '#2e1065',
+  violet900: '#4c1d95',
+  violet800: '#5b21b6',
+  violet700: '#6d28d9',
+  violet600: '#7c3aed',
+  violet500: '#8b5cf6',
+  violet400: '#a78bfa',
+  violet50: '#f5f3ff',
+  blue700: '#1d4ed8',
+  blue600: '#2563eb',
+  blue500: '#3b82f6',
+  blue400: '#60a5fa',
+  indigo600: '#4f46e5',
+  indigo50: '#eef2ff',
+  slate200: '#e2e8f0',
+  slate400: '#94a3b8',
+  slate500: '#64748b',
+};
+
+/* 8-step deep purple / blue mixed ramp */
+export const PALETTE = [
+  C.violet900,
+  C.blue700,
+  C.violet700,
+  C.blue500,
+  C.violet600,
+  C.indigo600,
+  C.violet500,
+  C.blue400,
+];
 
 const num = (n) => Number(n || 0).toLocaleString('en-US');
 
@@ -18,7 +49,8 @@ function ChartTooltip({ active, payload, label, suffix = '' }) {
       </p>
       {payload.map((p) => (
         <p key={p.dataKey} className="mt-1 flex items-center gap-2 text-sm">
-          <span className="h-2 w-2 rounded-full" style={{ background: p.color || p.fill }} />
+          <span className="h-2 w-2 rounded-full"
+            style={{ background: p.color || p.fill || C.violet600 }} />
           <span className="text-slate-600">{p.name}:</span>
           <span className="font-bold text-[#0B1F3A]">
             {num(p.value)}{suffix}
@@ -28,6 +60,8 @@ function ChartTooltip({ active, payload, label, suffix = '' }) {
     </div>
   );
 }
+
+/* ---------- Commits per member (bar) ---------- */
 
 function CommitsPerMemberChart({ members }) {
   const data = (members ?? [])
@@ -75,24 +109,23 @@ function CommitsPerMemberChart({ members }) {
                       barCategoryGap="25%">
               <defs>
                 <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3b82f6" stopOpacity={1} />
-                  <stop offset="100%" stopColor="#6366f1" stopOpacity={0.85} />
+                  <stop offset="0%" stopColor={C.violet600} stopOpacity={0.95} />
+                  <stop offset="100%" stopColor={C.violet900} stopOpacity={0.9} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#64748b' }}
-                     axisLine={{ stroke: '#cbd5e1' }} tickLine={false}
+              <CartesianGrid strokeDasharray="3 3" stroke={C.slate200} vertical={false} />
+              <XAxis dataKey="name" tick={{ fontSize: 12, fill: C.slate500 }}
+                     axisLine={{ stroke: C.slate200 }} tickLine={false}
                      interval={0} tickMargin={8} />
-              <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false}
+              <YAxis tick={{ fontSize: 12, fill: C.slate500 }} axisLine={false}
                      tickLine={false} tickMargin={6} allowDecimals={false} />
-              <Tooltip content={<ChartTooltip />} cursor={{ fill: '#eff6ff' }} />
+              <Tooltip
+                content={<ChartTooltip />}
+                cursor={{ fill: C.violet50, fillOpacity: 0.45 }}
+              />
               <Bar dataKey="commits" name="Commits" fill="url(#barGrad)"
                    radius={[8, 8, 0, 0]} maxBarSize={56}
-                   animationDuration={700}>
-                {data.map((_, i) => (
-                  <Cell key={i} />
-                ))}
-              </Bar>
+                   animationDuration={700} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -101,7 +134,7 @@ function CommitsPerMemberChart({ members }) {
   );
 }
 
-/* ---------- Baki charts (same data, consistent style) ---------- */
+/* ---------- Commit timeline (line) ---------- */
 
 function TimelineChart({ timeline }) {
   const data = (timeline ?? []).map((t) => ({
@@ -140,20 +173,20 @@ function TimelineChart({ timeline }) {
             <LineChart data={data} margin={{ top: 16, right: 16, left: 0, bottom: 8 }}>
               <defs>
                 <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#2563eb" />
-                  <stop offset="100%" stopColor="#6366f1" />
+                  <stop offset="0%" stopColor={C.violet900} />
+                  <stop offset="100%" stopColor={C.blue500} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748b' }}
-                     axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
-              <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false}
+              <CartesianGrid strokeDasharray="3 3" stroke={C.slate200} vertical={false} />
+              <XAxis dataKey="date" tick={{ fontSize: 11, fill: C.slate500 }}
+                     axisLine={{ stroke: C.slate200 }} tickLine={false} />
+              <YAxis tick={{ fontSize: 12, fill: C.slate500 }} axisLine={false}
                      tickLine={false} allowDecimals={false} />
-              <Tooltip content={<ChartTooltip />} />
+              <Tooltip content={<ChartTooltip />} cursor={false} />
               <Line type="monotone" dataKey="commits" name="Commits"
                     stroke="url(#lineGrad)" strokeWidth={2.5}
-                    dot={{ r: 3, fill: '#2563eb', strokeWidth: 0 }}
-                    activeDot={{ r: 5, fill: '#6366f1' }} />
+                    dot={{ r: 3, fill: C.violet800, strokeWidth: 0 }}
+                    activeDot={{ r: 5, fill: C.blue500 }} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -161,6 +194,8 @@ function TimelineChart({ timeline }) {
     </ChartCard>
   );
 }
+
+/* ---------- Active days per member (bar) ---------- */
 
 function ActiveDaysChart({ members }) {
   const data = (members ?? [])
@@ -208,17 +243,20 @@ function ActiveDaysChart({ members }) {
                       barCategoryGap="25%">
               <defs>
                 <linearGradient id="activeGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#14b8a6" stopOpacity={1} />
-                  <stop offset="100%" stopColor="#0ea5e9" stopOpacity={0.85} />
+                  <stop offset="0%" stopColor={C.blue500} stopOpacity={0.95} />
+                  <stop offset="100%" stopColor={C.violet900} stopOpacity={0.9} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#64748b' }}
-                     axisLine={{ stroke: '#cbd5e1' }} tickLine={false}
+              <CartesianGrid strokeDasharray="3 3" stroke={C.slate200} vertical={false} />
+              <XAxis dataKey="name" tick={{ fontSize: 12, fill: C.slate500 }}
+                     axisLine={{ stroke: C.slate200 }} tickLine={false}
                      interval={0} tickMargin={8} />
-              <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false}
+              <YAxis tick={{ fontSize: 12, fill: C.slate500 }} axisLine={false}
                      tickLine={false} allowDecimals={false} />
-              <Tooltip content={<ChartTooltip />} cursor={{ fill: '#f0fdfa' }} />
+              <Tooltip
+                content={<ChartTooltip />}
+                cursor={{ fill: C.indigo50, fillOpacity: 0.45 }}
+              />
               <Bar dataKey="activeDays" name="Active days" fill="url(#activeGrad)"
                    radius={[8, 8, 0, 0]} maxBarSize={56} animationDuration={700} />
             </BarChart>
@@ -228,6 +266,8 @@ function ActiveDaysChart({ members }) {
     </ChartCard>
   );
 }
+
+/* ---------- Share of commits (pie) ---------- */
 
 function ShareChart({ members }) {
   const data = (members ?? [])
